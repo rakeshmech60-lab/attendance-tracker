@@ -6,37 +6,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Attendance & OT Tracker</title>
 <style>
+:root{color-scheme:light;--bg:#f4f7fc;--surface:#fff;--surface2:#f7f9fd;--ink:#18243a;--muted:#718096;--line:#e5eaf2;--primary:#315fce;--primary2:#244ba8;--green:#16845b;--red:#c34e5a;--amber:#b87519;--shadow:0 12px 34px rgba(25,45,85,.07)}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1422;--surface:#151f30;--surface2:#1b2940;--ink:#edf3ff;--muted:#9aabc4;--line:#2b3a51;--primary:#7198ff;--primary2:#8eacff;--green:#56c99a;--red:#ff8791;--amber:#f0b65e;--shadow:0 12px 34px rgba(0,0,0,.22)}
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:#edf2ff;font-family:Arial,sans-serif;padding:20px}
-main{max-width:1050px;margin:auto}
-h1{font-size:26px;margin-bottom:5px}
-.sub{color:#9caec7;margin-bottom:22px}
-.card{background:#1b2739;border:1px solid #34445c;border-radius:12px;padding:18px;margin-bottom:18px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat{background:#26364d;padding:15px;border-radius:10px}
-.stat span{color:#aabbd0;font-size:13px}
-.stat strong{display:block;font-size:25px;margin-top:8px}
-label{display:block;font-size:13px;color:#b9c8db;margin-bottom:6px}
-input,select,textarea{width:100%;padding:11px;border-radius:7px;border:1px solid #45566e;background:#101b2c;color:white}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:13px}
-button{padding:11px 16px;border:0;border-radius:7px;background:#3478ee;color:white;font-weight:bold;cursor:pointer}
-.secondary{background:#34445c}
-.danger{background:#a63838}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.summary{background:#101b2c;border-radius:9px;padding:13px;line-height:2}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
-th,td{padding:11px 9px;text-align:left;border-bottom:1px solid #35445b}
-th{color:#aabbd0}
-td button{padding:6px 9px;font-size:11px;margin:2px}
-.muted{color:#9caec7;font-size:12px}
-@media(max-width:650px){body{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:22px}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:34px 22px;transition:background .2s,color .2s}
+main{max-width:1160px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:0 0 28px}
+h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.8px;margin:0 0 7px;font-weight:780}
+.sub{color:var(--muted);font-size:14px;margin-bottom:0}
+h3{font-size:17px;letter-spacing:-.2px;margin:0 0 18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:16px;box-shadow:var(--shadow)}
+.stat:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-25px;top:-27px;background:color-mix(in srgb,var(--primary) 11%,transparent)}
+.stat span{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.45px;text-transform:uppercase}
+.stat strong{display:block;font-size:29px;letter-spacing:-.8px;margin-top:10px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
+input,select,textarea{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 15%,transparent)}
+input:disabled{opacity:.48;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:16px}
+button{padding:11px 16px;border:0;border-radius:10px;background:var(--primary);color:white;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s,background .15s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.danger{background:color-mix(in srgb,var(--red) 14%,var(--surface));color:var(--red)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.summary{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:15px 17px;line-height:2.05;color:var(--muted);font-size:13px}
+.summary b{color:var(--ink)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px;background:var(--surface)}
+th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.55px;background:var(--surface2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface2)}
+td button{padding:7px 10px;font-size:11px;margin:2px}
+.muted{color:var(--muted);font-size:12px}
+.theme-toggle{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap}
+@media(max-width:760px){body{padding:22px 14px}header{align-items:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}}
+@media(max-width:520px){body{padding:18px 11px}header{gap:10px}h1{font-size:23px}.sub{font-size:12px}.grid{grid-template-columns:1fr}.stat{padding:15px}.stat strong{font-size:25px}.card{border-radius:14px;padding:15px}.theme-toggle{padding:9px 11px;font-size:12px}}
 </style>
 </head>
 <body>
 <main>
-<h1>📅 My Attendance & OT Tracker</h1>
-<div class="sub">Personal attendance management dashboard</div>
+<header>
+  <div>
+    <h1>📅 My Attendance &amp; OT Tracker</h1>
+    <div class="sub">Your personal workday overview · Attendance made simple</div>
+  </div>
+  <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">☾ Dark mode</button>
+</header>
 
 <div class="stats">
 <div class="stat"><span>Present days</span><strong id="present">0</strong></div>
@@ -211,6 +230,16 @@ $('file').onchange=async e=>{
  e.target.value='';
 };
 calc();render();
+const themeKey='attendance_ot_theme';
+function setTheme(mode){
+ document.documentElement.dataset.theme=mode;
+ $('themeToggle').textContent=mode==='dark'?'☀ Light mode':'☾ Dark mode';
+ try{localStorage.setItem(themeKey,mode)}catch(e){}
+}
+let savedTheme='light';
+try{savedTheme=localStorage.getItem(themeKey)||'light'}catch(e){}
+setTheme(savedTheme==='dark'?'dark':'light');
+$('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 </script>
 </body>
 </html>
