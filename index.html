@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Attendance & OT Tracker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#edf2ff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:1050px;margin:auto}
+h1{font-size:26px;margin-bottom:5px}
+.sub{color:#9caec7;margin-bottom:22px}
+.card{background:#1b2739;border:1px solid #34445c;border-radius:12px;padding:18px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:#26364d;padding:15px;border-radius:10px}
+.stat span{color:#aabbd0;font-size:13px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+label{display:block;font-size:13px;color:#b9c8db;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border-radius:7px;border:1px solid #45566e;background:#101b2c;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:13px}
+button{padding:11px 16px;border:0;border-radius:7px;background:#3478ee;color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#34445c}
+.danger{background:#a63838}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.summary{background:#101b2c;border-radius:9px;padding:13px;line-height:2}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px}
+th,td{padding:11px 9px;text-align:left;border-bottom:1px solid #35445b}
+th{color:#aabbd0}
+td button{padding:6px 9px;font-size:11px;margin:2px}
+.muted{color:#9caec7;font-size:12px}
+@media(max-width:650px){body{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>📅 My Attendance & OT Tracker</h1>
+<div class="sub">Personal attendance management dashboard</div>
+
+<div class="stats">
+<div class="stat"><span>Present days</span><strong id="present">0</strong></div>
+<div class="stat"><span>Absent days</span><strong id="absent">0</strong></div>
+<div class="stat"><span>Total OT</span><strong id="totalOT">0h</strong></div>
+<div class="stat"><span>Working hours</span><strong id="totalWork">0h</strong></div>
+</div>
+
+<section class="card">
+<h3>📊 Monthly Summary</h3>
+<div class="grid">
+<div><label>Select Month</label><input type="month" id="month"></div>
+<div><label>Recorded days</label><input id="days" readonly value="0"></div>
+</div>
+<div class="summary">
+Present: <b id="sPresent">0</b><br>
+Absent: <b id="sAbsent">0</b><br>
+Manual OT: <b id="sManual">0h</b><br>
+Automatic OT: <b id="sAuto">0h</b>
+</div>
+</section>
+
+<section class="card">
+<h3 id="formTitle">➕ Add Daily Attendance</h3>
+<form id="form">
+<div class="grid">
+<div><label>Date</label><input type="date" id="date" required></div>
+<div><label>Attendance Status</label>
+<select id="status">
+<option>Present</option><option>Absent</option>
+<option>Leave</option><option>Holiday</option><option>Weekly Off</option>
+</select></div>
+<div><label>Check-in time</label><input type="time" id="in" value="09:00"></div>
+<div><label>Check-out time</label><input type="time" id="out" value="18:00"></div>
+<div><label>Break hours</label><input type="number" id="break" value="0" min="0" max="24" step="0.25"></div>
+<div><label>Manual OT hours</label><input type="number" id="manual" value="0" min="0" max="24" step="0.25"></div>
+</div>
+<label>Notes</label>
+<textarea id="notes" rows="2" placeholder="Enter additional details..."></textarea>
+<div class="summary" style="margin-top:15px">
+Working hours: <b id="workPreview">0h</b><br>
+Automatic OT: <b id="autoPreview">0h</b><br>
+Total OT: <b id="otPreview">0h</b>
+</div>
+<div class="actions">
+<button type="submit" id="saveBtn">Save Attendance</button>
+<button type="button" class="secondary" id="cancel" hidden>Cancel Edit</button>
+</div>
+</form>
+</section>
+
+<section class="card">
+<h3>📋 Attendance History</h3>
+<div class="grid">
+<div><label>Search records</label><input id="search" placeholder="Search date or notes"></div>
+<div><label>Export monthly records</label><button type="button" id="export" style="width:100%">⬇ Download Excel CSV</button></div>
+</div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Work</th><th>Auto OT</th><th>Manual OT</th><th>Total OT</th><th>Actions</th></tr></thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+<p class="muted" id="count">0 records</p>
+<div class="actions">
+<button type="button" class="secondary" id="backup">Download Backup</button>
+<button type="button" class="secondary" id="restore">Restore Backup</button>
+<input type="file" id="file" accept=".json" hidden>
+</div>
+</section>
+<p class="muted">Your records are saved in this browser. Export backups regularly. This version does not sync between devices.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='my_attendance_ot_data';
+let data=[];
+let editing=null;
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[]}catch(e){data=[]}
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('date').value=today();
+$('month').value=today().slice(0,7);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){alert('Storage unavailable. Download a backup.');return false}}
+function fmt(n){return (Number(n)||0).toFixed(2).replace(/\.00$/,'')+'h'}
+function diff(a,b){if(!a||!b)return 0;let [h,m]=a.split(':').map(Number),[x,y]=b.split(':').map(Number);let start=h*60+m,end=x*60+y;if(end<start)end+=1440;return (end-start)/60}
+function calc(){
+ let present=$('status').value==='Present';
+ let gross=diff($('in').value,$('out').value);
+ let work=present?Math.max(0,gross-Number($('break').value||0)):0;
+ let end=$('out').value?diff('00:00',$('out').value):0;
+ let start=$('in').value?diff('00:00',$('in').value):0;
+ if(end<start)end+=24;
+ let auto=present?Math.max(0,end-18):0;
+ let manual=Number($('manual').value)||0;
+ $('workPreview').textContent=fmt(work);
+ $('autoPreview').textContent=fmt(auto);
+ $('otPreview').textContent=fmt(auto+manual);
+ return {work,auto,manual};
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ let month=$('month').value;
+ let list=data.filter(r=>!month||r.date.startsWith(month));
+ let sum=(field)=>list.reduce((n,r)=>n+(Number(r[field])||0),0);
+ $('present').textContent=list.filter(r=>r.status==='Present').length;
+ $('absent').textContent=list.filter(r=>r.status==='Absent').length;
+ $('totalOT').textContent=fmt(sum('auto')+sum('manual'));
+ $('totalWork').textContent=fmt(sum('work'));
+ $('days').value=list.length;
+ $('sPresent').textContent=list.filter(r=>r.status==='Present').length;
+ $('sAbsent').textContent=list.filter(r=>r.status==='Absent').length;
+ $('sManual').textContent=fmt(sum('manual'));
+ $('sAuto').textContent=fmt(sum('auto'));
+ let search=$('search').value.toLowerCase();
+ list=list.filter(r=>(r.date+' '+r.notes+' '+r.status).toLowerCase().includes(search)).sort((a,b)=>b.date.localeCompare(a.date));
+ $('history').innerHTML=list.length?list.map(r=>`<tr>
+ <td>${esc(r.date)}</td><td>${esc(r.status)}</td><td>${esc(r.in||'-')}</td><td>${esc(r.out||'-')}</td>
+ <td>${fmt(r.work)}</td><td>${fmt(r.auto)}</td><td>${fmt(r.manual)}</td><td><b>${fmt(r.auto+r.manual)}</b></td>
+ <td><button class="secondary" onclick="editRecord('${r.id}')">Edit</button><button class="danger" onclick="deleteRecord('${r.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="9">No records found.</td></tr>';
+ $('count').textContent=list.length+' records shown';
+}
+['in','out','break','manual','status'].forEach(id=>$(id).addEventListener('input',calc));
+$('status').addEventListener('change',()=>{let disabled=$('status').value!=='Present';$('in').disabled=disabled;$('out').disabled=disabled;calc()});
+$('month').addEventListener('change',render);
+$('search').addEventListener('input',render);
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ let date=$('date').value;
+ if(data.some(r=>r.date===date&&r.id!==editing)){alert('An entry already exists for this date. Edit it instead.');return}
+ let c=calc();
+ let r={id:editing||Date.now().toString(),date,status:$('status').value,in:$('in').value,out:$('out').value,break:Number($('break').value)||0,work:c.work,auto:c.auto,manual:c.manual,notes:$('notes').value};
+ if(editing)data=data.map(x=>x.id===editing?r:x);else data.push(r);
+ if(!persist())return;
+ reset();$('month').value=date.slice(0,7);render();alert('Attendance saved!');
+});
+function reset(){
+ editing=null;$('form').reset();$('date').value=today();$('in').value='09:00';$('out').value='18:00';$('break').value=0;$('manual').value=0;
+ $('formTitle').textContent='➕ Add Daily Attendance';$('saveBtn').textContent='Save Attendance';$('cancel').hidden=true;
+ $('in').disabled=false;$('out').disabled=false;calc();
+}
+$('cancel').onclick=reset;
+window.editRecord=id=>{
+ let r=data.find(x=>x.id===id);if(!r)return;
+ editing=id;
+ $('date').value=r.date;$('status').value=r.status;$('in').value=r.in;$('out').value=r.out;
+ $('break').value=r.break||0;$('manual').value=r.manual||0;$('notes').value=r.notes||'';
+ $('formTitle').textContent='✏️ Edit Attendance';$('saveBtn').textContent='Update Attendance';$('cancel').hidden=false;
+ $('in').disabled=r.status!=='Present';$('out').disabled=r.status!=='Present';calc();
+ $('formTitle').scrollIntoView({behavior:'smooth'});
+};
+window.deleteRecord=id=>{
+ if(confirm('Delete this attendance record?')){data=data.filter(r=>r.id!==id);persist();render()}
+};
+$('export').onclick=()=>{
+ let m=$('month').value;
+ let rows=[['Date','Status','Check In','Check Out','Break Hours','Working Hours','Automatic OT','Manual OT','Total OT','Notes'],...data.filter(r=>!m||r.date.startsWith(m)).map(r=>[r.date,r.status,r.in,r.out,r.break,r.work,r.auto,r.manual,r.auto+r.manual,r.notes])];
+ let csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+ let a=document.createElement('a');a.href=url;a.download='attendance_'+(m||'all')+'.csv';a.click();URL.revokeObjectURL(url);
+};
+function download(content,name,type){
+ let url=URL.createObjectURL(new Blob([content],{type}));
+ let a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+$('backup').onclick=()=>download(JSON.stringify(data,null,2),'attendance_backup.json','application/json');
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ try{
+ let records=JSON.parse(await e.target.files[0].text());
+ if(!Array.isArray(records)||records.some(r=>!r.date||!r.id))throw Error();
+ if(confirm('Replace existing records with this backup?')){data=records;persist();render();alert('Backup restored.')}
+ }catch(err){alert('Invalid backup file.')}
+ e.target.value='';
+};
+calc();render();
+</script>
+</body>
+</html>
