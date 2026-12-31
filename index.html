@@ -1,245 +1,799 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Attendance & OT Tracker</title>
-<style>
-:root{color-scheme:light;--bg:#f4f7fc;--surface:#fff;--surface2:#f7f9fd;--ink:#18243a;--muted:#718096;--line:#e5eaf2;--primary:#315fce;--primary2:#244ba8;--green:#16845b;--red:#c34e5a;--amber:#b87519;--shadow:0 12px 34px rgba(25,45,85,.07)}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1422;--surface:#151f30;--surface2:#1b2940;--ink:#edf3ff;--muted:#9aabc4;--line:#2b3a51;--primary:#7198ff;--primary2:#8eacff;--green:#56c99a;--red:#ff8791;--amber:#f0b65e;--shadow:0 12px 34px rgba(0,0,0,.22)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;padding:34px 22px;transition:background .2s,color .2s}
-main{max-width:1160px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:0 0 28px}
-h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.8px;margin:0 0 7px;font-weight:780}
-.sub{color:var(--muted);font-size:14px;margin-bottom:0}
-h3{font-size:17px;letter-spacing:-.2px;margin:0 0 18px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:23px;margin-bottom:18px;box-shadow:var(--shadow)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
-.stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);padding:20px;border-radius:16px;box-shadow:var(--shadow)}
-.stat:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-25px;top:-27px;background:color-mix(in srgb,var(--primary) 11%,transparent)}
-.stat span{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.45px;text-transform:uppercase}
-.stat strong{display:block;font-size:29px;letter-spacing:-.8px;margin-top:10px}
-label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:7px}
-input,select,textarea{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;outline:none;transition:border .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 15%,transparent)}
-input:disabled{opacity:.48;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:16px}
-button{padding:11px 16px;border:0;border-radius:10px;background:var(--primary);color:white;font:inherit;font-size:13px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s,background .15s}
-button:hover{filter:brightness(1.06);transform:translateY(-1px)}
-button:active{transform:translateY(0)}
-.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
-.danger{background:color-mix(in srgb,var(--red) 14%,var(--surface));color:var(--red)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.summary{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:15px 17px;line-height:2.05;color:var(--muted);font-size:13px}
-.summary b{color:var(--ink)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-table{border-collapse:collapse;width:100%;min-width:780px;font-size:13px;background:var(--surface)}
-th,td{padding:13px 12px;text-align:left;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.55px;background:var(--surface2)}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:var(--surface2)}
-td button{padding:7px 10px;font-size:11px;margin:2px}
-.muted{color:var(--muted);font-size:12px}
-.theme-toggle{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);white-space:nowrap}
-@media(max-width:760px){body{padding:22px 14px}header{align-items:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}}
-@media(max-width:520px){body{padding:18px 11px}header{gap:10px}h1{font-size:23px}.sub{font-size:12px}.grid{grid-template-columns:1fr}.stat{padding:15px}.stat strong{font-size:25px}.card{border-radius:14px;padding:15px}.theme-toggle{padding:9px 11px;font-size:12px}}
-</style>
-</head>
-<body>
-<main>
-<header>
-  <div>
-    <h1>📅 My Attendance &amp; OT Tracker</h1>
-    <div class="sub">Your personal workday overview · Attendance made simple</div>
-  </div>
-  <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">☾ Dark mode</button>
-</header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance & OT Dashboard</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8f9fc;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --border-color: #e2e8f0;
+      --accent: #556ee6;
+      --accent-soft: #eef1fd;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --purple: #6366f1;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
 
-<div class="stats">
-<div class="stat"><span>Present days</span><strong id="present">0</strong></div>
-<div class="stat"><span>Absent days</span><strong id="absent">0</strong></div>
-<div class="stat"><span>Total OT</span><strong id="totalOT">0h</strong></div>
-<div class="stat"><span>Working hours</span><strong id="totalWork">0h</strong></div>
-</div>
+    body.dark {
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subcard: #273449;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.15);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
 
-<section class="card">
-<h3>📊 Monthly Summary</h3>
-<div class="grid">
-<div><label>Select Month</label><input type="month" id="month"></div>
-<div><label>Recorded days</label><input id="days" readonly value="0"></div>
-</div>
-<div class="summary">
-Present: <b id="sPresent">0</b><br>
-Absent: <b id="sAbsent">0</b><br>
-Manual OT: <b id="sManual">0h</b><br>
-Automatic OT: <b id="sAuto">0h</b>
-</div>
-</section>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
 
-<section class="card">
-<h3 id="formTitle">➕ Add Daily Attendance</h3>
-<form id="form">
-<div class="grid">
-<div><label>Date</label><input type="date" id="date" required></div>
-<div><label>Attendance Status</label>
-<select id="status">
-<option>Present</option><option>Absent</option>
-<option>Leave</option><option>Holiday</option><option>Weekly Off</option>
-</select></div>
-<div><label>Check-in time</label><input type="time" id="in" value="09:00"></div>
-<div><label>Check-out time</label><input type="time" id="out" value="18:00"></div>
-<div><label>Break hours</label><input type="number" id="break" value="0" min="0" max="24" step="0.25"></div>
-<div><label>Manual OT hours</label><input type="number" id="manual" value="0" min="0" max="24" step="0.25"></div>
-</div>
-<label>Notes</label>
-<textarea id="notes" rows="2" placeholder="Enter additional details..."></textarea>
-<div class="summary" style="margin-top:15px">
-Working hours: <b id="workPreview">0h</b><br>
-Automatic OT: <b id="autoPreview">0h</b><br>
-Total OT: <b id="otPreview">0h</b>
-</div>
-<div class="actions">
-<button type="submit" id="saveBtn">Save Attendance</button>
-<button type="button" class="secondary" id="cancel" hidden>Cancel Edit</button>
-</div>
-</form>
-</section>
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+    }
 
-<section class="card">
-<h3>📋 Attendance History</h3>
-<div class="grid">
-<div><label>Search records</label><input id="search" placeholder="Search date or notes"></div>
-<div><label>Export monthly records</label><button type="button" id="export" style="width:100%">⬇ Download Excel CSV</button></div>
-</div>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Work</th><th>Auto OT</th><th>Manual OT</th><th>Total OT</th><th>Actions</th></tr></thead>
-<tbody id="history"></tbody>
-</table>
-</div>
-<p class="muted" id="count">0 records</p>
-<div class="actions">
-<button type="button" class="secondary" id="backup">Download Backup</button>
-<button type="button" class="secondary" id="restore">Restore Backup</button>
-<input type="file" id="file" accept=".json" hidden>
-</div>
-</section>
-<p class="muted">Your records are saved in this browser. Export backups regularly. This version does not sync between devices.</p>
-</main>
-<script>
-const $=id=>document.getElementById(id);
-const KEY='my_attendance_ot_data';
-let data=[];
-let editing=null;
-try{data=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(data))data=[]}catch(e){data=[]}
-const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-$('date').value=today();
-$('month').value=today().slice(0,7);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){alert('Storage unavailable. Download a backup.');return false}}
-function fmt(n){return (Number(n)||0).toFixed(2).replace(/\.00$/,'')+'h'}
-function diff(a,b){if(!a||!b)return 0;let [h,m]=a.split(':').map(Number),[x,y]=b.split(':').map(Number);let start=h*60+m,end=x*60+y;if(end<start)end+=1440;return (end-start)/60}
-function calc(){
- let present=$('status').value==='Present';
- let gross=diff($('in').value,$('out').value);
- let work=present?Math.max(0,gross-Number($('break').value||0)):0;
- let end=$('out').value?diff('00:00',$('out').value):0;
- let start=$('in').value?diff('00:00',$('in').value):0;
- if(end<start)end+=24;
- let auto=present?Math.max(0,end-18):0;
- let manual=Number($('manual').value)||0;
- $('workPreview').textContent=fmt(work);
- $('autoPreview').textContent=fmt(auto);
- $('otPreview').textContent=fmt(auto+manual);
- return {work,auto,manual};
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 16px;
+      position: fixed;
+      height: 100vh;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent);
+      padding: 0 12px 28px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: 0.2s;
+    }
+
+    .nav-item:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-item.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(85, 110, 230, 0.3);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Main Content */
+    .main-wrapper {
+      margin-left: 240px;
+      flex: 1;
+      padding: 20px 28px;
+      max-width: calc(100% - 240px);
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      width: 340px;
+      max-width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .month-picker, .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    /* Dashboard Grid */
+    .grid-top {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .donut {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(var(--blue) 0% 100%);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .donut-inner {
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .donut-inner span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .donut-inner strong {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /* 6 Status Mini Cards */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 14px;
+    }
+
+    .mini-stat {
+      background: var(--bg-subcard);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .mini-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .mini-val {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    /* Middle Charts & Summary Row */
+    .grid-mid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 300px;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 150px;
+      padding-top: 20px;
+      gap: 10px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-track {
+      width: 12px;
+      height: 110px;
+      background: var(--accent-soft);
+      border-radius: 99px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      width: 100%;
+      background: #8b9cf6;
+      border-radius: 99px;
+      transition: height 0.4s ease;
+    }
+
+    .bar-day {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .source-box {
+      background: var(--bg-subcard);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .source-box span {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .source-box strong {
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    /* Form & Table Section */
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subcard);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-outline {
+      background: var(--bg-subcard);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-Present { background: #dbeafe; color: #1d4ed8; }
+    .badge-Absent { background: #fee2e2; color: #b91c1c; }
+    .badge-Leave { background: #d1fae5; color: #047857; }
+    .badge-Holiday { background: #fef3c7; color: #b45309; }
+.badge-WeeklyOff { background: #e0e7ff; color: #4338ca; }
+@media (max-width: 1100px) {
+.grid-top, .grid-mid, .grid-bottom {
+grid-template-columns: 1fr;
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
- let month=$('month').value;
- let list=data.filter(r=>!month||r.date.startsWith(month));
- let sum=(field)=>list.reduce((n,r)=>n+(Number(r[field])||0),0);
- $('present').textContent=list.filter(r=>r.status==='Present').length;
- $('absent').textContent=list.filter(r=>r.status==='Absent').length;
- $('totalOT').textContent=fmt(sum('auto')+sum('manual'));
- $('totalWork').textContent=fmt(sum('work'));
- $('days').value=list.length;
- $('sPresent').textContent=list.filter(r=>r.status==='Present').length;
- $('sAbsent').textContent=list.filter(r=>r.status==='Absent').length;
- $('sManual').textContent=fmt(sum('manual'));
- $('sAuto').textContent=fmt(sum('auto'));
- let search=$('search').value.toLowerCase();
- list=list.filter(r=>(r.date+' '+r.notes+' '+r.status).toLowerCase().includes(search)).sort((a,b)=>b.date.localeCompare(a.date));
- $('history').innerHTML=list.length?list.map(r=>`<tr>
- <td>${esc(r.date)}</td><td>${esc(r.status)}</td><td>${esc(r.in||'-')}</td><td>${esc(r.out||'-')}</td>
- <td>${fmt(r.work)}</td><td>${fmt(r.auto)}</td><td>${fmt(r.manual)}</td><td><b>${fmt(r.auto+r.manual)}</b></td>
- <td><button class="secondary" onclick="editRecord('${r.id}')">Edit</button><button class="danger" onclick="deleteRecord('${r.id}')">Delete</button></td></tr>`).join(''):'<tr><td colspan="9">No records found.</td></tr>';
- $('count').textContent=list.length+' records shown';
 }
-['in','out','break','manual','status'].forEach(id=>$(id).addEventListener('input',calc));
-$('status').addEventListener('change',()=>{let disabled=$('status').value!=='Present';$('in').disabled=disabled;$('out').disabled=disabled;calc()});
-$('month').addEventListener('change',render);
-$('search').addEventListener('input',render);
-$('form').addEventListener('submit',e=>{
- e.preventDefault();
- let date=$('date').value;
- if(data.some(r=>r.date===date&&r.id!==editing)){alert('An entry already exists for this date. Edit it instead.');return}
- let c=calc();
- let r={id:editing||Date.now().toString(),date,status:$('status').value,in:$('in').value,out:$('out').value,break:Number($('break').value)||0,work:c.work,auto:c.auto,manual:c.manual,notes:$('notes').value};
- if(editing)data=data.map(x=>x.id===editing?r:x);else data.push(r);
- if(!persist())return;
- reset();$('month').value=date.slice(0,7);render();alert('Attendance saved!');
+@media (max-width: 768px) {
+.sidebar {
+display: none;
+}
+.main-wrapper {
+margin-left: 0;
+max-width: 100%;
+}
+}
+
+
+📅
+WORKTRACK
+• 📊 Dashboard
+• ➕ Add Attendance
+• 📋 Attendance Logs
+• ⬇ Export Excel CSV
+• 💾 Backup JSON
+🌓 Switch Theme
+
+☾
+
+ME
+
+Personal Tracker
+Local Storage
+
+
+
+Statistics
+
+
+
+Recorded Days
+0
+
+
+
+Attendance Overview
+
+
+✓
+Present
+0
+
+
+⚠
+Absent
+0
+
+
+☂
+On Leave
+0
+
+
+📅
+Weekly Off
+0
+
+
+🎁
+Holiday
+0
+
+
+⏱
+Total OT
+0h
+
+
+Working Hours (Recent 7 Entries)
+Daily
+
+
+Overtime Hours
+Auto + Manual
+
+
+Hours Summary
+
+
+Working Hours
+0h
+
+
+Total OT
+0h
+
+
+Automatic OT
+0h
+
+
+Manual OT
+0h
+
+
+➕ Add Daily Attendance
+
+
+
+Date
+Status
+Present
+Absent
+Leave
+Holiday
+Weekly Off
+
+
+Check-in Time
+Check-out Time
+Break Hours
+Manual OT Hours
+Notes
+Save Attendance
+Clear
+
+
+📋 Attendance History
+
+⬇ CSV
+⬆ Restore
+
+Date	Status	In / Out	Work	Auto OT	Manual OT	Total OT	Actions
+
+Table 1Export to Sheets
+const STORAGE_KEY = 'attendance_ot_records_v2';
+let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+// Initialize default date and month
+const today = new Date();
+document.getElementById('attDate').value = today.toISOString().split('T')[0];
+document.getElementById('monthFilter').value = today.toISOString().slice(0, 7);
+function toggleTheme() {
+document.body.classList.toggle('dark');
+}
+function scrollToSection(id) {
+document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+}
+function calculateHours(inTime, outTime, breakHrs, status) {
+if (status !== 'Present' || !inTime || !outTime) {
+return { work: 0, autoOT: 0 };
+}
+const [inH, inM] = inTime.split(':').map(Number);
+const [outH, outM] = outTime.split(':').map(Number);
+let diff = (outH + outM / 60) - (inH + inM / 60);
+if (diff < 0) diff += 24;
+const work = Math.max(0, +(diff - breakHrs).toFixed(2));
+const autoOT = work > 8 ? +(work - 8).toFixed(2) : 0;
+return { work, autoOT };
+}
+function saveRecord(e) {
+e.preventDefault();
+const date = document.getElementById('attDate').value;
+const status = document.getElementById('attStatus').value;
+const checkIn = document.getElementById('checkIn').value;
+const checkOut = document.getElementById('checkOut').value;
+const breakHours = parseFloat(document.getElementById('breakHours').value) || 0;
+const manualOT = parseFloat(document.getElementById('manualOT').value) || 0;
+const notes = document.getElementById('attNotes').value.trim();
+const { work, autoOT } = calculateHours(checkIn, checkOut, breakHours, status);
+const totalOT = +(autoOT + manualOT).toFixed(2);
+const entry = { date, status, checkIn, checkOut, breakHours, work, autoOT, manualOT, totalOT, notes };
+const editIndex = parseInt(document.getElementById('editIndex').value, 10);
+if (editIndex >= 0) {
+records[editIndex] = entry;
+} else {
+records.push(entry);
+}
+records.sort((a, b) => b.date.localeCompare(a.date));
+localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+resetForm();
+renderDashboard();
+}
+function editRecord(index) {
+const r = records[index];
+document.getElementById('editIndex').value = index;
+document.getElementById('attDate').value = r.date;
+document.getElementById('attStatus').value = r.status;
+document.getElementById('checkIn').value = r.checkIn;
+document.getElementById('checkOut').value = r.checkOut;
+document.getElementById('breakHours').value = r.breakHours;
+document.getElementById('manualOT').value = r.manualOT;
+document.getElementById('attNotes').value = r.notes || '';
+document.getElementById('formTitle').textContent = '✏️ Edit Attendance';
+scrollToSection('entry-section');
+}
+function deleteRecord(index) {
+if (confirm('Delete this record?')) {
+records.splice(index, 1);
+localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+renderDashboard();
+}
+}
+function resetForm() {
+document.getElementById('editIndex').value = '-1';
+document.getElementById('formTitle').textContent = '➕ Add Daily Attendance';
+document.getElementById('manualOT').value = 0;
+document.getElementById('attNotes').value = '';
+}
+function renderDashboard() {
+const month = document.getElementById('monthFilter').value;
+const query = document.getElementById('searchInput').value.toLowerCase();
+const filtered = records
+.map((r, idx) => ({ ...r, originalIndex: idx }))
+.filter(r => (!month || r.date.startsWith(month)) &&
+(r.date.includes(query) || r.status.toLowerCase().includes(query) || (r.notes && r.notes.toLowerCase().includes(query)))
+);
+let present = 0, absent = 0, leave = 0, weeklyOff = 0, holiday = 0;
+let sumWork = 0, sumAutoOT = 0, sumManualOT = 0, sumTotalOT = 0;
+filtered.forEach(r => {
+if (r.status === 'Present') present++;
+else if (r.status === 'Absent') absent++;
+else if (r.status === 'Leave') leave++;
+else if (r.status === 'WeeklyOff') weeklyOff++;
+else if (r.status === 'Holiday') holiday++;
+sumWork += r.work;
+sumAutoOT += r.autoOT;
+sumManualOT += r.manualOT;
+sumTotalOT += r.totalOT;
 });
-function reset(){
- editing=null;$('form').reset();$('date').value=today();$('in').value='09:00';$('out').value='18:00';$('break').value=0;$('manual').value=0;
- $('formTitle').textContent='➕ Add Daily Attendance';$('saveBtn').textContent='Save Attendance';$('cancel').hidden=true;
- $('in').disabled=false;$('out').disabled=false;calc();
+const total = filtered.length;
+document.getElementById('totalDaysStat').textContent = total;
+document.getElementById('statPresent').textContent = present;
+document.getElementById('statAbsent').textContent = absent;
+document.getElementById('statLeave').textContent = leave;
+document.getElementById('statWeeklyOff').textContent = weeklyOff;
+document.getElementById('statHoliday').textContent = holiday;
+document.getElementById('statTotalOT').textContent = sumTotalOT.toFixed(1) + 'h';
+document.getElementById('sumWorkHours').textContent = sumWork.toFixed(1) + 'h';
+document.getElementById('sumTotalOT').textContent = sumTotalOT.toFixed(1) + 'h';
+document.getElementById('sumAutoOT').textContent = sumAutoOT.toFixed(1) + 'h';
+document.getElementById('sumManualOT').textContent = sumManualOT.toFixed(1) + 'h';
+// Update Donut Chart
+const donut = document.getElementById('donutChart');
+if (total === 0) {
+donut.style.background = 'conic-gradient(var(--border-color) 0% 100%)';
+} else {
+const p1 = (present / total) * 100;
+const p2 = p1 + (absent / total) * 100;
+const p3 = p2 + (leave / total) * 100;
+const p4 = p3 + (weeklyOff / total) * 100;
+donut.style.background = conic-gradient( var(--blue) 0% ${p1}%, var(--red) ${p1}% ${p2}%, var(--green) ${p2}% ${p3}%, var(--purple) ${p3}% ${p4}%, var(--yellow) ${p4}% 100% );
 }
-$('cancel').onclick=reset;
-window.editRecord=id=>{
- let r=data.find(x=>x.id===id);if(!r)return;
- editing=id;
- $('date').value=r.date;$('status').value=r.status;$('in').value=r.in;$('out').value=r.out;
- $('break').value=r.break||0;$('manual').value=r.manual||0;$('notes').value=r.notes||'';
- $('formTitle').textContent='✏️ Edit Attendance';$('saveBtn').textContent='Update Attendance';$('cancel').hidden=false;
- $('in').disabled=r.status!=='Present';$('out').disabled=r.status!=='Present';calc();
- $('formTitle').scrollIntoView({behavior:'smooth'});
-};
-window.deleteRecord=id=>{
- if(confirm('Delete this attendance record?')){data=data.filter(r=>r.id!==id);persist();render()}
-};
-$('export').onclick=()=>{
- let m=$('month').value;
- let rows=[['Date','Status','Check In','Check Out','Break Hours','Working Hours','Automatic OT','Manual OT','Total OT','Notes'],...data.filter(r=>!m||r.date.startsWith(m)).map(r=>[r.date,r.status,r.in,r.out,r.break,r.work,r.auto,r.manual,r.auto+r.manual,r.notes])];
- let csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- let url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- let a=document.createElement('a');a.href=url;a.download='attendance_'+(m||'all')+'.csv';a.click();URL.revokeObjectURL(url);
-};
-function download(content,name,type){
- let url=URL.createObjectURL(new Blob([content],{type}));
- let a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+// Render Bar Charts (last 7 entries)
+const recent = [...filtered].slice(0, 7).reverse();
+const workChart = document.getElementById('workChart');
+const otChart = document.getElementById('otChart');
+workChart.innerHTML = '';
+otChart.innerHTML = '';
+const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+if (recent.length === 0) {
+days.forEach(d => {
+workChart.innerHTML += <div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:8%"></div></div><span class="bar-day">${d}</span></div>;
+otChart.innerHTML += <div class="bar-col"><div class="bar-track"><div class="bar-fill" style="height:8%"></div></div><span class="bar-day">${d}</span></div>;
+});
+} else {
+recent.forEach(r => {
+const dayName = days[new Date(r.date).getDay()];
+const wPct = Math.min(100, (r.work / 12) * 100);
+const otPct = Math.min(100, (r.totalOT / 6) * 100);
+workChart.innerHTML += <div class="bar-col" title="${r.date}: ${r.work}h"><div class="bar-track"><div class="bar-fill" style="height:${Math.max(8, wPct)}%"></div></div><span class="bar-day">${dayName}</span></div>;
+otChart.innerHTML += <div class="bar-col" title="${r.date}: ${r.totalOT}h OT"><div class="bar-track"><div class="bar-fill" style="height:${Math.max(8, otPct)}%"></div></div><span class="bar-day">${dayName}</span></div>;
+});
 }
-$('backup').onclick=()=>download(JSON.stringify(data,null,2),'attendance_backup.json','application/json');
-$('restore').onclick=()=>$('file').click();
-$('file').onchange=async e=>{
- try{
- let records=JSON.parse(await e.target.files[0].text());
- if(!Array.isArray(records)||records.some(r=>!r.date||!r.id))throw Error();
- if(confirm('Replace existing records with this backup?')){data=records;persist();render();alert('Backup restored.')}
- }catch(err){alert('Invalid backup file.')}
- e.target.value='';
-};
-calc();render();
-const themeKey='attendance_ot_theme';
-function setTheme(mode){
- document.documentElement.dataset.theme=mode;
- $('themeToggle').textContent=mode==='dark'?'☀ Light mode':'☾ Dark mode';
- try{localStorage.setItem(themeKey,mode)}catch(e){}
+// Render Table
+const tbody = document.getElementById('recordsBody');
+if (filtered.length === 0) {
+tbody.innerHTML = <tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:24px;">No attendance records found for this filter.</td></tr>;
+return;
 }
-let savedTheme='light';
-try{savedTheme=localStorage.getItem(themeKey)||'light'}catch(e){}
-setTheme(savedTheme==='dark'?'dark':'light');
-$('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-</script>
-</body>
-</html>
+tbody.innerHTML = filtered.map(r => `
+${r.date}
+${r.status}{r.status === 'Present' ? `{r.checkIn} - ${r.checkOut}` : '-'}${r.work}h${r.autoOT}h${r.manualOT}h${r.totalOT}h`).join('');
+}
+function exportCSV() {
+const headers = ['Date', 'Status', 'Check In', 'Check Out', 'Break', 'Work Hours', 'Auto OT', 'Manual OT', 'Total OT', 'Notes'];
+const rows = records.map(r => [r.date, r.status, r.checkIn, r.checkOut, r.breakHours, r.work, r.autoOT, r.manualOT, r.totalOT, "${(r.notes || '').replace(/"/g, '""')}"]);
+const csv = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+const blob = new Blob([csv], { type: 'text/csv' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = Attendance_OT_${document.getElementById('monthFilter').value || 'All'}.csv;
+a.click();
+}
+function downloadBackup() {
+const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'attendance_backup.json';
+a.click();
+}
+function restoreBackup(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(evt) {
+try {
+const data = JSON.parse(evt.target.result);
+if (Array.isArray(data)) {
+records = data;
+localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+renderDashboard();
+alert('Backup restored successfully!');
+}
+} catch {
+alert('Invalid backup JSON file.');
+}
+};
+reader.readAsText(file);
+}
+renderDashboard();
+  </script>
+  </body>
+  </html>
